@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Foot AI — Plain-English Radiographic Flatfoot Diagnostic Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="logo-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="logo-text">Foot<strong>AI</strong> <span class="badge-sub">Clinical Assistant</span></h1>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <label class="btn-primary" id="btnTopUpload">
+        <input type="file" id="fileInput" accept="image/*" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <span>Upload New X-Ray</span>
+      </label>
+      <button class="btn-outline" id="btnExportPDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+        <span>Print Report</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+
+    <!-- Step 1: Quick Sample Selector Strip -->
+    <section class="sample-strip-card">
+      <div class="strip-header">
+        <span class="step-num">Step 1</span>
+        <span class="strip-title">Select a Clinical Test Case or Upload Your Own</span>
+      </div>
+      <div class="sample-pills-list" id="samplePillsList">
+        <!-- Populated dynamically with thumbnail cards -->
+        <span class="loading-text">Loading test cases...</span>
+      </div>
+    </section>
+
+    <!-- Step 2 & 3: Main Visual Diagnostic Workspace (2-Column Grid) -->
+    <div class="workspace-grid">
+      
+      <!-- LEFT COLUMN: Interactive Radiograph Viewer -->
+      <section class="viewer-card">
+        
+        <!-- Viewport Controls & Mode Tabs -->
+        <div class="viewer-top-bar">
+          <div class="view-mode-tabs">
+            <button class="vtab active" data-vmode="annotated">🎯 AI Overlay & Angles</button>
+            <button class="vtab" data-vmode="saliency">🔥 Attention Heatmap</button>
+            <button class="vtab" data-vmode="raw">📷 Original X-Ray</button>
+            <button class="vtab" data-vmode="split">↔️ Side-by-Side</button>
+          </div>
+
+          <div class="conf-control">
+            <span class="conf-label">Sensitivity: <strong id="confLabel">0.25</strong></span>
+            <input type="range" id="confSlider" min="0.10" max="0.80" step="0.05" value="0.25">
+          </div>
+        </div>
+
+        <!-- Main Display Canvas -->
+        <div class="viewer-stage" id="viewerStage">
+          
+          <!-- Single/Overlay Display -->
+          <div class="stage-single" id="stageSingle">
+            <img id="mainDisplayImg" src="" alt="Foot Radiograph Display" class="viewport-img">
+            <div class="image-watermark" id="imageWatermark">AI Diagnostic Overlay</div>
+          </div>
+
+          <!-- Side-by-Side Split Display (Hidden by default) -->
+          <div class="stage-split" id="stageSplit" style="display: none;">
+            <div class="split-box">
+              <span class="split-tag">Original X-Ray</span>
+              <img id="splitRawImg" src="" alt="Raw X-Ray" class="viewport-img">
+            </div>
+            <div class="split-box">
+              <span class="split-tag">AI Bone Overlay</span>
+              <img id="splitAIImg" src="" alt="AI Overlay" class="viewport-img">
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Color-Coded Anatomical Bone Legend -->
+        <div class="bone-legend-box">
+          <div class="legend-title">Identified Foot Bones (Color Legend):</div>
+          <div class="legend-chips" id="legendChips">
+            <!-- Dynamic colored bone chips -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Plain-English Diagnostic Findings -->
+      <section class="diagnosis-card">
+
+        <!-- 1. Primary Verdict Banner -->
+        <div class="verdict-banner" id="verdictBanner">
+          <div class="verdict-top">
+            <span class="verdict-eyebrow">Overall Diagnosis</span>
+            <span class="verdict-badge" id="verdictBadge">Severe Flatfoot</span>
+          </div>
+          <h2 class="verdict-title" id="verdictTitle">Severe Pes Planus (Flatfoot)</h2>
+          <p class="verdict-desc" id="verdictDesc">The foot arch has collapsed downwards, causing significant biomechanical misalignment between the talus and forefoot.</p>
+        </div>
+
+        <!-- 2. Visual Arch Collapse Scale -->
+        <div class="arch-scale-card">
+          <div class="scale-header">
+            <span>Arch Severity Scale</span>
+            <span class="scale-current" id="scaleCurrentLabel">Severe</span>
+          </div>
+          <div class="scale-bar">
+            <div class="scale-seg normal">Normal</div>
+            <div class="scale-seg mild">Mild</div>
+            <div class="scale-seg moderate">Moderate</div>
+            <div class="scale-seg severe active">Severe</div>
+          </div>
+        </div>
+
+        <!-- 3. Key Angle Cards (Simplified & Explainable) -->
+        <div class="angles-summary-grid">
+          
+          <!-- Meary's Angle Card -->
+          <div class="angle-box" id="boxMeary">
+            <div class="angle-box-header">
+              <span class="angle-name">Meary's Angle (Arch Sag)</span>
+              <span class="angle-badge" id="mearyBadge">Abnormal (+16.3°)</span>
+            </div>
+            <div class="angle-box-body">
+              <div class="angle-big-val" id="mearyDegree">+16.3°</div>
+              <p class="angle-explanation" id="mearyExplanation">The talus bone dips downward below the 1st toe bone, indicating significant medial arch collapse.</p>
+              <div class="angle-target-info">Normal: <strong>0° ± 4° (Straight line)</strong></div>
+            </div>
+          </div>
+
+          <!-- Calcaneal Pitch Card -->
+          <div class="angle-box" id="boxPitch">
+            <div class="angle-box-header">
+              <span class="angle-name">Calcaneal Pitch (Heel Tilt)</span>
+              <span class="angle-badge warn" id="pitchBadge">Reduced (10.9°)</span>
+            </div>
+            <div class="angle-box-body">
+              <div class="angle-big-val" id="pitchDegree">10.9°</div>
+              <p class="angle-explanation" id="pitchExplanation">The heel bone inclination is much flatter than normal, confirming loss of rearfoot structural height.</p>
+              <div class="angle-target-info">Normal: <strong>18.0° to 30.0° (Elevated)</strong></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 4. Clinical Findings Bullet List -->
+        <div class="findings-box">
+          <h4 class="findings-title">📋 Summary of Key Observations</h4>
+          <ul class="findings-list" id="findingsList">
+            <li>Severe arch collapse observed along the longitudinal medial column.</li>
+            <li>Significant pitch loss in the posterior calcaneus.</li>
+            <li>Subtalar joint divergence widened.</li>
+          </ul>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- Step 4: Collapsible Technical & Morphometrics Details -->
+    <section class="details-accordion-section">
+      <details class="details-accordion">
+        <summary class="accordion-summary">
+          <span>🔍 View In-Depth Technical & Morphometrics Data (For Radiologists)</span>
+          <span class="acc-chevron">▼</span>
+        </summary>
+        
+        <div class="accordion-body">
+          <div class="table-scroll">
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th>Bone Structure</th>
+                  <th>Area (px)</th>
+                  <th>% of X-Ray</th>
+                  <th>Centroid (X, Y)</th>
+                  <th>Aspect Ratio</th>
+                  <th>Solidity</th>
+                  <th>Orientation</th>
+                </tr>
+              </thead>
+              <tbody id="techTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

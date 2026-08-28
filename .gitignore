@@ -1,0 +1,45 @@
+# ==========================================
+# MANUSCRIPT & PUBLICATION EXCLUSIONS
+# (Explicitly excluded from git repository)
+# ==========================================
+MANUSCRIPT*
+*.docx
+~$*
+figures_manuscript/
+generate_manuscript_docx.py
+make_figures.py
+
+# ==========================================
+# Large Training Datasets & Runs
+# ==========================================
+pesplanus.v7i.coco-segmentation/
+dataset_yolo_seg/
+runs/
+outputs/
+yolo11s-seg.pt
+
+# ==========================================
+# Python & Environment
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.log
+
+# ==========================================
+# Node.js & Frontend
+# ==========================================
+frontend/node_modules/
+.npm/
+.eslintcache
+
+# ==========================================
+# OS & IDE
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
